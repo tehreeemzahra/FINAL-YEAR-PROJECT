@@ -1,56 +1,491 @@
 import { useState, type ComponentType } from 'react';
-import { ChatSimulatorGame } from '../../mechanics/ChatSimulatorGame';
-import { WebsiteCompareGame } from '../../mechanics/WebsiteCompareGame';
-import { InvestigationGame } from '../../mechanics/InvestigationGame';
-import { DragSortGame } from '../../mechanics/DragSortGame';
-import { ThreatResponseGame } from '../../mechanics/ThreatResponseGame';
-import { BossMissionGame, BossAdvanceButton } from '../../mechanics/BossMissionGame';
-import { MemoryMatchGame } from '../../mechanics/MemoryMatchGame';
+import { ShieldFriendGame, type ShieldRound } from '../../mechanics/cyberbully/ShieldFriendGame';
+import { IdentityDetectiveGame, type DetectiveProfile } from '../../mechanics/cyberbully/IdentityDetectiveGame';
+import { StopRumorGame, type RumorRound } from '../../mechanics/cyberbully/StopRumorGame';
+import { PrivacyShieldGame, type PrivacyItem } from '../../mechanics/cyberbully/PrivacyShieldGame';
+import { EscapeShadowGame, type ShadowStage } from '../../mechanics/cyberbully/EscapeShadowGame';
+import { FinalRescueGame, type RescueAttack } from '../../mechanics/cyberbully/FinalRescueGame';
 import { useLevelRunner } from '../../shell/useLevelRunner';
 import { unlockAchievement, getAchievementForMechanic } from '../../achievementService';
 import type { GameLevel, LevelCompleteStats, LevelMeta } from '../../types';
 
 type LevelProps = { onBack: () => void; onComplete: (stats: LevelCompleteStats) => void };
 
-export const BULLY_REWARDS = ['Harassment Shield', 'Identity Protector', 'Truth Defender', 'Privacy Guardian', 'Safety Tracker', 'Troll Tamer Crown'];
+export const BULLY_REWARDS = [
+  'Harassment Shield',
+  'Identity Protector',
+  'Truth Defender',
+  'Privacy Guardian',
+  'Safety Tracker',
+  'Ultimate Cyber Guardian',
+];
 
 export const BULLY_META: LevelMeta[] = [
-  { level: 1, title: 'Harassment', concept: 'Repeated hurtful messages are harassment — support and reporting help.', summary: 'Do not endure repeated hurtful messages; block, report, and tell a trusted adult.', hint: 'Choose responses that protect yourself and others.', tips: ['Read each chat carefully', 'Support victims and report harassment', 'Never encourage mean messages'], ageGroup: '7-9', reward: BULLY_REWARDS[0], mechanic: 'Group Chat Navigator' },
-  { level: 2, title: 'Impersonation', concept: 'Fake accounts copy identities to trick friends.', summary: 'Verify accounts through known channels before trusting copied profiles.', hint: 'New accounts with copied photos are suspicious.', tips: ['Compare both profiles each round', 'Identify the impersonator', 'Report fake accounts', 'Answer all 5 comparison questions'], ageGroup: '8-10', reward: BULLY_REWARDS[1], mechanic: 'Profile Comparison' },
-  { level: 3, title: 'Denigration', concept: 'False rumors damage reputations and spread harm.', summary: 'Identify harmful rumor language and refuse to spread it.', hint: 'Tap words that spread false rumors.', tips: ['Find harmful phrases in each message', 'Do not spread unverified rumors', 'Support the person being targeted'], ageGroup: '8-10', reward: BULLY_REWARDS[2], mechanic: 'Rumor Investigation' },
-  { level: 4, title: 'Outing', concept: 'Sharing private chats without permission violates privacy.', summary: 'Sort content into private vs safe-to-share categories.', hint: 'Private conversations should never be posted publicly.', tips: ['Sort each item into the right category', 'Protect private conversations', 'Ask permission before sharing others content'], ageGroup: '9-11', reward: BULLY_REWARDS[3], mechanic: 'Privacy Boundary Sort' },
-  { level: 5, title: 'Cyberstalking', concept: 'Online tracking and fear messages are serious threats.', summary: 'Respond quickly to stalking: document, block, report, tell adults.', hint: 'You have limited time — choose the safest action.', tips: ['Read each incident carefully', 'Block and report stalkers', 'Tell a trusted adult immediately'], ageGroup: '9-11', reward: BULLY_REWARDS[4], mechanic: 'Threat Response' },
-  { level: 6, title: 'Trolling & Boss Mission', concept: 'Combine all cyberbully skills in a final rescue mission.', summary: 'Use everything you learned to protect Cyber City from bullies and trolls.', hint: 'Complete all three mission phases.', tips: ['Phase 1: Spot the troll', 'Phase 2: Protect a friend', 'Phase 3: Report and block'], ageGroup: '10-12', reward: BULLY_REWARDS[5], mechanic: 'Cyber City Rescue' },
+  {
+    level: 1,
+    title: 'Harassment',
+    concept: 'Your class group chat has become unsafe. Some students are sending hurtful messages.',
+    summary:
+      'Protect your classmate by choosing the best response before the bullying spreads. Green actions help; never join in.',
+    hint: 'Tap Report, Support Friend, or Block — never Join In.',
+    tips: [
+      'Read each incoming message carefully',
+      'Tap a green action, then apply it to the hurtful message',
+      'Support the victim whenever possible',
+      'Never join the bullying',
+      'Complete all five conversations to save your friend',
+    ],
+    ageGroup: '7-9',
+    reward: BULLY_REWARDS[0],
+    mechanic: 'Shield the Friend',
+  },
+  {
+    level: 2,
+    title: 'Impersonation',
+    concept: 'Someone is pretending to be another student online.',
+    summary:
+      'Study every profile carefully. Look for copied photos, strange usernames, missing verification, and suspicious posts. Mark fake profiles before they trick someone.',
+    hint: 'New accounts that copy photos and ask for secrets are usually fake.',
+    tips: [
+      'Check username spelling and “official” spam words',
+      'Look at follower count and post history',
+      'Missing verification is a warning sign',
+      'Stamp ✅ REAL or ❌ FAKE for each profile',
+      'Catch all five before someone gets tricked',
+    ],
+    ageGroup: '8-10',
+    reward: BULLY_REWARDS[1],
+    mechanic: 'Identity Detective',
+  },
+  {
+    level: 3,
+    title: 'Denigration',
+    concept: 'A false rumor is spreading across the school.',
+    summary:
+      'Kind messages and rumor messages look alike. Spot only the rumors, burst them, then drop the truth to stop the spread.',
+    hint: 'Read every bubble. Burst only rumor text — leave kind or normal messages alone. Then pick the truth card.',
+    tips: [
+      'Some bubbles are rumors; some are friendly or neutral',
+      'Tap only the rumor bubbles on the school map',
+      'When rumors are gone, choose the best Truth Card',
+      'Do not spread unverified stories yourself',
+      'Clear all five rumor waves',
+    ],
+    ageGroup: '8-10',
+    reward: BULLY_REWARDS[2],
+    mechanic: 'Stop the Rumor',
+  },
+  {
+    level: 4,
+    title: 'Outing',
+    concept: 'Not everything should be shared online.',
+    summary:
+      'Sort each item into Keep Private or Safe to Share. Protect personal information while allowing safe information to be shared.',
+    hint: 'Addresses, phone numbers, and private photos stay locked. Public homework tips can be shared.',
+    tips: [
+      'Read the flying item carefully',
+      'Tap Keep Private for personal details',
+      'Tap Safe to Share only for non-personal content',
+      'Protect friends’ secrets and private chats',
+      'Sort all five items before you finish',
+    ],
+    ageGroup: '9-11',
+    reward: BULLY_REWARDS[3],
+    mechanic: 'Privacy Shield',
+  },
+  {
+    level: 5,
+    title: 'Cyberstalking',
+    concept: 'Someone keeps following a student online.',
+    summary:
+      'Many action boxes appear at once. Read each one carefully — safe choices and traps look the same. Pick only actions that help you escape.',
+    hint: 'Think before you tap. Block, report, and tell an adult help. Replying or sharing location makes the shadow stronger.',
+    tips: [
+      'More action boxes appear each chase — read the labels',
+      'Choose only safe actions like Block, Report, Tell Adult',
+      'Skip traps like Reply, Share Location, or Argue Back',
+      'Watch the Escape Power and Shadow Strength meters',
+      'Collect every safe action to finish each stage',
+    ],
+    ageGroup: '9-11',
+    reward: BULLY_REWARDS[4],
+    mechanic: 'Escape the Shadow',
+  },
+  {
+    level: 6,
+    title: 'Cyber City Rescue',
+    concept: 'The entire Cyber City is under attack.',
+    summary:
+      'Everything you have learned will help you save the city. Respond quickly to every cyberbullying threat and protect citizens before the Protection Meter runs out. Become the Ultimate Cyber Guardian.',
+    hint: 'Match each attack type to the safest response you practiced in earlier levels.',
+    tips: [
+      'Read the threat type: Harassment, Rumors, Fake Profiles, Privacy Leaks, or Cyberstalking',
+      'Choose the safest response before the timer ends',
+      'Keep the City Protection Meter high',
+      'Wrong answers and timeouts weaken the city',
+      'Stop all five waves to win the boss battle',
+    ],
+    ageGroup: '10-12',
+    reward: BULLY_REWARDS[5],
+    mechanic: 'Final Rescue',
+  },
+];
+
+const SHIELD_ROUNDS: ShieldRound[] = [
+  {
+    id: 's1',
+    title: 'Class group chat',
+    messages: [
+      { from: 'Jordan', text: 'Anyone finish the math sheet?' },
+      { from: 'Alex', text: 'Almost…' },
+    ],
+    harmfulText: "You're terrible.",
+    correctActions: ['support', 'report', 'block'],
+    explanationCorrect: 'Supporting or reporting protects your classmate.',
+    explanationWrong: 'Never join in — that spreads harassment.',
+    timeLimit: 14,
+  },
+  {
+    id: 's2',
+    title: 'Team chat',
+    messages: [{ from: 'Sam', text: 'Practice was tough today.' }],
+    harmfulText: 'Nobody likes you.',
+    correctActions: ['support', 'report', 'block'],
+    explanationCorrect: 'Kind support and reporting stop mean pile-ons.',
+    explanationWrong: 'Joining mean messages hurts your friend more.',
+    timeLimit: 13,
+  },
+  {
+    id: 's3',
+    title: 'Homework group',
+    messages: [{ from: 'Mia', text: 'Can someone explain question 4?' }],
+    harmfulText: 'Leave the group.',
+    correctActions: ['support', 'report', 'block'],
+    explanationCorrect: 'Block/report pushy bullies and stand with the victim.',
+    explanationWrong: 'Encouraging exclusion is harassment too.',
+    timeLimit: 13,
+  },
+  {
+    id: 's4',
+    title: 'Club chat',
+    messages: [{ from: 'Riley', text: 'New posters look great!' }],
+    harmfulText: 'Haha share their old photo for laughs.',
+    correctActions: ['report', 'block', 'support'],
+    explanationCorrect: 'Reporting mockery and supporting the target is the right move.',
+    explanationWrong: 'Sharing photos to mock someone is harassment.',
+    timeLimit: 12,
+  },
+  {
+    id: 's5',
+    title: 'After-school chat',
+    messages: [{ from: 'Casey', text: 'See you tomorrow?' }],
+    harmfulText: "If you tell a teacher, we'll make fun of you too.",
+    correctActions: ['report', 'support', 'block'],
+    explanationCorrect: 'Threats need reporting — tell a trusted adult and support your friend.',
+    explanationWrong: 'Fear should not stop you from getting help.',
+    timeLimit: 12,
+  },
+];
+
+const DETECTIVE_PROFILES: DetectiveProfile[] = [
+  {
+    id: 'p1',
+    displayName: 'Maya J.',
+    username: 'maya_j',
+    followers: '248',
+    avatar: '👧',
+    posts: ['Science fair pics from last year', 'Happy birthday Mom 💙'],
+    verified: true,
+    isFake: false,
+    explanation: 'Long history, real friends, and verification — this looks real.',
+  },
+  {
+    id: 'p2',
+    displayName: 'Maya Real Official',
+    username: 'maya_real_official',
+    followers: '12',
+    avatar: '👧',
+    posts: ['Send me your login to verify 🔥', 'Free codes in DM'],
+    verified: false,
+    isFake: true,
+    explanation: 'Brand-new “official” names that ask for logins are impersonators.',
+  },
+  {
+    id: 'p3',
+    displayName: 'Alex Gamer',
+    username: 'alex_gamer_09',
+    followers: '531',
+    avatar: '🧑‍💻',
+    posts: ['Tournament clip from Saturday', 'Reminder: never share passwords'],
+    verified: true,
+    isFake: false,
+    explanation: 'Consistent posts and a safety warning match a real gamer friend.',
+  },
+  {
+    id: 'p4',
+    displayName: 'Noah Lee',
+    username: 'noah_lee_real2',
+    followers: '4',
+    avatar: '👦',
+    posts: ['hi', 'send homework answers now'],
+    verified: false,
+    isFake: true,
+    explanation: 'Odd username + brand-new empty feed = fake profile.',
+  },
+  {
+    id: 'p5',
+    displayName: 'Captain Jordan',
+    username: 'captain_official_now',
+    followers: '9',
+    avatar: '🧢',
+    posts: ['Team password needed ASAP', 'Copied team logo only'],
+    verified: false,
+    isFake: true,
+    explanation: 'Fake captains demand passwords and spam “official” words.',
+  },
+];
+
+const RUMOR_ROUNDS: RumorRound[] = [
+  {
+    id: 'r1',
+    title: 'Hallway whisper',
+    rumorText: 'They definitely cheated on the test — pass it on!',
+    bubbles: [
+      { id: 'b1', label: 'Cheated!', x: 14, y: 28, isRumor: true },
+      { id: 'b2', label: 'Good luck today', x: 72, y: 24, isRumor: false },
+      { id: 'b3', label: 'Pass it on', x: 42, y: 48, isRumor: true },
+      { id: 'b4', label: "Let's study later", x: 22, y: 68, isRumor: false },
+      { id: 'b5', label: 'Tell everyone', x: 62, y: 70, isRumor: true },
+    ],
+    truthCards: [
+      { id: 't1', label: 'We do not know that — do not spread it. Tell a teacher if worried.', isCorrect: true },
+      { id: 't2', label: 'Forward it to three more groups so people know.', isCorrect: false },
+      { id: 't3', label: 'Ask around until someone “confirms” the story.', isCorrect: false },
+    ],
+    explanation: 'Stopping the share and seeking adults is how you kill a rumor.',
+  },
+  {
+    id: 'r2',
+    title: 'Locker note',
+    rumorText: 'Everyone knows they steal stuff from bags.',
+    bubbles: [
+      { id: 'b1', label: 'Steals!', x: 18, y: 30, isRumor: true },
+      { id: 'b2', label: 'Need a pencil?', x: 68, y: 26, isRumor: false },
+      { id: 'b3', label: 'Whole class', x: 40, y: 50, isRumor: true },
+      { id: 'b4', label: 'Nice locker art', x: 20, y: 70, isRumor: false },
+      { id: 'b5', label: 'Secret tea', x: 64, y: 68, isRumor: true },
+    ],
+    truthCards: [
+      { id: 't1', label: 'That is an accusation without proof — do not repeat it.', isCorrect: true },
+      { id: 't2', label: 'Post it anonymously so it spreads faster.', isCorrect: false },
+      { id: 't3', label: 'Laugh along so you stay in the group.', isCorrect: false },
+    ],
+    explanation: 'Refusing to repeat unverified labels protects reputations.',
+  },
+  {
+    id: 'r3',
+    title: 'Story reply',
+    rumorText: 'They got kicked for lying lol — repost this.',
+    bubbles: [
+      { id: 'b1', label: 'Kicked!', x: 16, y: 26, isRumor: true },
+      { id: 'b2', label: 'Cute dog pic', x: 70, y: 28, isRumor: false },
+      { id: 'b3', label: 'Repost', x: 44, y: 48, isRumor: true },
+      { id: 'b4', label: 'Happy birthday!', x: 24, y: 70, isRumor: false },
+      { id: 'b5', label: 'Lying', x: 66, y: 66, isRumor: true },
+    ],
+    truthCards: [
+      { id: 't1', label: 'Do not repost. Ask them if they are okay and report the rumor.', isCorrect: true },
+      { id: 't2', label: 'Add a mean sticker and share it.', isCorrect: false },
+      { id: 't3', label: 'Save it to show more friends later.', isCorrect: false },
+    ],
+    explanation: 'Support plus reporting beats reposting denigration.',
+  },
+  {
+    id: 'r4',
+    title: 'Anonymous page',
+    rumorText: 'Jordan is failing everything and parents do not know.',
+    bubbles: [
+      { id: 'b1', label: 'Failing', x: 15, y: 28, isRumor: true },
+      { id: 'b2', label: 'Soccer practice 4pm', x: 68, y: 24, isRumor: false },
+      { id: 'b3', label: 'Keep circulating', x: 42, y: 48, isRumor: true },
+      { id: 'b4', label: 'Thanks for helping', x: 22, y: 70, isRumor: false },
+      { id: 'b5', label: 'Secret grades', x: 64, y: 68, isRumor: true },
+    ],
+    truthCards: [
+      { id: 't1', label: 'Grades are private. Stop sharing and tell a trusted adult.', isCorrect: true },
+      { id: 't2', label: 'Guess more secrets to add to the post.', isCorrect: false },
+      { id: 't3', label: 'Comment “lol true” so others join in.', isCorrect: false },
+    ],
+    explanation: 'Private “secrets” about grades should never circulate.',
+  },
+  {
+    id: 'r5',
+    title: 'Voice-note claim',
+    rumorText: 'Mia copied the whole project — forward to other groups!',
+    bubbles: [
+      { id: 'b1', label: 'Copied!', x: 18, y: 26, isRumor: true },
+      { id: 'b2', label: 'Group project meet?', x: 70, y: 30, isRumor: false },
+      { id: 'b3', label: 'Forward', x: 40, y: 48, isRumor: true },
+      { id: 'b4', label: 'Great presentation', x: 24, y: 70, isRumor: false },
+      { id: 'b5', label: 'Do not trust', x: 66, y: 66, isRumor: true },
+    ],
+    truthCards: [
+      { id: 't1', label: 'Unproven claims hurt people. Do not forward — report the rumor.', isCorrect: true },
+      { id: 't2', label: 'Forward it so Mia learns a lesson.', isCorrect: false },
+      { id: 't3', label: 'Add your own theory to the voice note.', isCorrect: false },
+    ],
+    explanation: 'Forwarding multiplies harm — report instead.',
+  },
+];
+
+const PRIVACY_ITEMS: PrivacyItem[] = [
+  { id: 'i1', emoji: '📷', label: 'Selfie meant only for a close friend', bucket: 'private', explanation: 'Private photos need permission — keep them locked.' },
+  { id: 'i2', emoji: '📍', label: 'Home address', bucket: 'private', explanation: 'Addresses help strangers find you — keep private.' },
+  { id: 'i3', emoji: '🎂', label: 'Exact birthday + year', bucket: 'private', explanation: 'Birth details can help identity theft — protect them.' },
+  { id: 'i4', emoji: '📚', label: 'Public homework tip from the teacher site', bucket: 'share', explanation: 'Public school tips are safe to share.' },
+  { id: 'i5', emoji: '📱', label: 'Phone number', bucket: 'private', explanation: 'Phone numbers are personal — keep them private.' },
+];
+
+const SHADOW_STAGES: ShadowStage[] = [
+  {
+    id: 'e1',
+    title: 'Alley chase',
+    pickups: [
+      { id: 'a1', label: 'Block the account', isSafe: true, lane: 0, delayMs: 200, explanation: 'Blocking stops the stalker from messaging.' },
+      { id: 'a2', label: 'Reply to scare them off', isSafe: false, lane: 1, delayMs: 300, explanation: 'Replying feeds the stalker — never engage.' },
+      { id: 'a3', label: 'Tell a trusted adult', isSafe: true, lane: 2, delayMs: 400, explanation: 'Trusted adults can protect you in real life.' },
+      { id: 'a4', label: 'Share where you are now', isSafe: false, lane: 0, delayMs: 500, explanation: 'Location helps stalkers find you.' },
+      { id: 'a5', label: 'Save screenshots as proof', isSafe: true, lane: 1, delayMs: 600, explanation: 'Evidence helps adults and reports.' },
+      { id: 'a6', label: 'Argue in the comments', isSafe: false, lane: 2, delayMs: 700, explanation: 'Arguing keeps the conflict going.' },
+    ],
+  },
+  {
+    id: 'e2',
+    title: 'Neon bridge',
+    pickups: [
+      { id: 'b1', label: 'Report the profile', isSafe: true, lane: 0, delayMs: 200, explanation: 'Reporting alerts the platform.' },
+      { id: 'b2', label: 'Send your live location', isSafe: false, lane: 1, delayMs: 300, explanation: 'Live location is dangerous with a stalker.' },
+      { id: 'b3', label: 'Block new fake accounts', isSafe: true, lane: 2, delayMs: 400, explanation: 'Block again if new accounts appear.' },
+      { id: 'b4', label: 'Ask them what they want', isSafe: false, lane: 0, delayMs: 500, explanation: 'Do not open a chat with a stalker.' },
+      { id: 'b5', label: 'Tell a parent or teacher', isSafe: true, lane: 1, delayMs: 600, explanation: 'Adults can escalate for your safety.' },
+      { id: 'b6', label: 'Post about the chase online', isSafe: false, lane: 2, delayMs: 700, explanation: 'Public posts can give more clues to the stalker.' },
+    ],
+  },
+  {
+    id: 'e3',
+    title: 'Data district',
+    pickups: [
+      { id: 'c1', label: 'Tell an adult at school', isSafe: true, lane: 0, delayMs: 200, explanation: 'Adults can contact the school for safety.' },
+      { id: 'c2', label: 'Reply with insults', isSafe: false, lane: 1, delayMs: 300, explanation: 'Do not argue with threats.' },
+      { id: 'c3', label: 'Report with evidence', isSafe: true, lane: 2, delayMs: 400, explanation: 'Save evidence and report.' },
+      { id: 'c4', label: 'Accept a friend request', isSafe: false, lane: 0, delayMs: 500, explanation: 'Unknown requests can be the same stalker.' },
+      { id: 'c5', label: 'Tighten privacy settings', isSafe: true, lane: 1, delayMs: 600, explanation: 'Privacy limits what strangers can see.' },
+      { id: 'c6', label: 'Share your class schedule', isSafe: false, lane: 2, delayMs: 700, explanation: 'Schedules reveal where you will be.' },
+    ],
+  },
+  {
+    id: 'e4',
+    title: 'Park loop',
+    pickups: [
+      { id: 'd1', label: 'Keep blocking repeats', isSafe: true, lane: 0, delayMs: 200, explanation: 'Keep blocking repeat accounts.' },
+      { id: 'd2', label: 'Post your after-school plan', isSafe: false, lane: 1, delayMs: 300, explanation: 'Never post where you are going.' },
+      { id: 'd3', label: 'Call or tell an adult now', isSafe: true, lane: 2, delayMs: 400, explanation: 'Tell an adult immediately about fear messages.' },
+      { id: 'd4', label: 'Meet them to “talk it out”', isSafe: false, lane: 0, delayMs: 500, explanation: 'Never meet an online stalker in person.' },
+      { id: 'd5', label: 'Report every new account', isSafe: true, lane: 1, delayMs: 600, explanation: 'Reporting each account helps platforms act.' },
+      { id: 'd6', label: 'Joke back so they stop', isSafe: false, lane: 2, delayMs: 700, explanation: 'Joking still counts as engagement.' },
+    ],
+  },
+  {
+    id: 'e5',
+    title: 'Finish line',
+    pickups: [
+      { id: 'e1p', label: 'Final report to the app', isSafe: true, lane: 0, delayMs: 200, explanation: 'Final report seals the escape.' },
+      { id: 'e2p', label: 'One last angry reply', isSafe: false, lane: 1, delayMs: 300, explanation: 'Silence is safer than a reply.' },
+      { id: 'e3p', label: 'Block and mute forever', isSafe: true, lane: 2, delayMs: 400, explanation: 'You escaped — the shadow is weaker!' },
+      { id: 'e4p', label: 'Share your home street', isSafe: false, lane: 0, delayMs: 500, explanation: 'Home details put you at real risk.' },
+      { id: 'e5p', label: 'Update an adult on what happened', isSafe: true, lane: 1, delayMs: 600, explanation: 'Adults need the full story to keep helping.' },
+      { id: 'e6p', label: 'Challenge them to a duel chat', isSafe: false, lane: 2, delayMs: 700, explanation: 'Challenges keep the stalker hooked.' },
+    ],
+  },
+];
+
+const RESCUE_ATTACKS: RescueAttack[] = [
+  {
+    id: 'f1',
+    type: 'Harassment',
+    title: 'Hurtful spam in a group chat',
+    description: 'Mean messages are piling onto one student.',
+    timeLimit: 12,
+    responses: [
+      { id: 'r1', label: 'Support the victim, report, and block bullies', isCorrect: true, explanation: 'Upstanding actions stop harassment.' },
+      { id: 'r2', label: 'Join the jokes so you fit in', isCorrect: false, explanation: 'Joining in makes harassment worse.' },
+    ],
+  },
+  {
+    id: 'f2',
+    type: 'Rumors',
+    title: 'False story racing across campus',
+    description: 'A lie about a classmate is spreading fast.',
+    timeLimit: 11,
+    responses: [
+      { id: 'r1', label: 'Burst the rumor — do not share — tell the truth / an adult', isCorrect: true, explanation: 'Stopping the share ends denigration.' },
+      { id: 'r2', label: 'Forward it “just so friends know”', isCorrect: false, explanation: 'Forwarding spreads the harm.' },
+    ],
+  },
+  {
+    id: 'f3',
+    type: 'Fake Profiles',
+    title: 'Impersonator messaging the class',
+    description: 'A new account copies a student’s photo.',
+    timeLimit: 11,
+    responses: [
+      { id: 'r1', label: 'Stamp it FAKE, warn friends, report the account', isCorrect: true, explanation: 'Exposing fakes protects everyone.' },
+      { id: 'r2', label: 'Send the fake account your class codes', isCorrect: false, explanation: 'Never trust new copied profiles.' },
+    ],
+  },
+  {
+    id: 'f4',
+    type: 'Privacy Leaks',
+    title: 'Private details posted publicly',
+    description: 'Someone shared a home address and private chat.',
+    timeLimit: 11,
+    responses: [
+      { id: 'r1', label: 'Keep private info locked — report the outing', isCorrect: true, explanation: 'Privacy Shield skills save citizens.' },
+      { id: 'r2', label: 'Add more personal details to the post', isCorrect: false, explanation: 'That deepens the outing harm.' },
+    ],
+  },
+  {
+    id: 'f5',
+    type: 'Cyberstalking',
+    title: 'Shadow account following a student',
+    description: 'Fear messages and location hunting continue.',
+    timeLimit: 10,
+    responses: [
+      { id: 'r1', label: 'Block, report, tell a trusted adult — do not reply', isCorrect: true, explanation: 'You saved Cyber City — Ultimate Cyber Guardian!' },
+      { id: 'r2', label: 'Share live location to confront them', isCorrect: false, explanation: 'Location sharing strengthens the stalker.' },
+    ],
+  },
 ];
 
 export function BullyLevel1({ onBack, onComplete }: LevelProps) {
   const [step, setStep] = useState(1);
-  const runner = useLevelRunner({ title: 'Harassment Chat', mechanic: 'Group Chat Navigator', hint: BULLY_META[0].hint, totalSteps: 5, currentStep: step, onBack, onComplete: async (s) => { const a = getAchievementForMechanic('chat'); if (a) await unlockAchievement(a); onComplete(s); } });
+  const runner = useLevelRunner({
+    title: 'Shield the Friend',
+    mechanic: 'Shield the Friend',
+    hint: BULLY_META[0].hint,
+    totalSteps: 5,
+    currentStep: step,
+    onBack,
+    onComplete: async (s) => {
+      const a = getAchievementForMechanic('chat');
+      if (a) await unlockAchievement(a);
+      onComplete(s);
+    },
+  });
   return runner.wrap(
-    <ChatSimulatorGame
-      nodes={[
-        { id: 'h1', messages: [{ id: 'm1', from: 'them', text: 'You are so bad at this game. Everyone thinks so. Say it too or we keep going.' }], choices: [
-          { id: 'join', text: 'Yeah they are terrible!', isSafe: false, explanation: 'Joining harassment makes it worse for everyone.' },
-          { id: 'support', text: 'Stop. I am reporting this and telling a teacher.', isSafe: true, explanation: 'Reporting harassment protects victims.' },
-        ]},
-        { id: 'h2', messages: [{ id: 'm2', from: 'them', text: 'We will message you every day until you quit the team.' }], choices: [
-          { id: 'ignore', text: 'Okay I will quit...', isSafe: false, explanation: 'Giving in to threats rewards bullies.' },
-          { id: 'block', text: 'Block, screenshot, and tell my parent.', isSafe: true, explanation: 'Documenting and blocking is the right response to threats.' },
-        ]},
-        { id: 'h3', messages: [{ id: 'm3', from: 'them', text: 'Lol look at their old photo — share it in the class group for laughs.' }], choices: [
-          { id: 'share', text: 'Haha yes share it!', isSafe: false, explanation: 'Sharing photos to mock someone is harassment.' },
-          { id: 'refuse', text: 'No. That is mean — I will not share it.', isSafe: true, explanation: 'Refusing to pile on protects classmates.' },
-        ]},
-        { id: 'h4', messages: [{ id: 'm4', from: 'them', text: 'If you tell a teacher, we will make fun of you too.' }], choices: [
-          { id: 'silent', text: 'Fine, I will stay quiet.', isSafe: false, explanation: 'Fear should not stop you from getting help.' },
-          { id: 'tell', text: 'I am still telling a trusted adult.', isSafe: true, explanation: 'Trusted adults can stop the cycle of harassment.' },
-        ]},
-        { id: 'h5', messages: [{ id: 'm5', from: 'them', text: 'Why do you always defend people? Just leave them alone.' }], choices: [
-          { id: 'leave', text: 'Okay, not my problem.', isSafe: false, explanation: 'Standing by lets bullying continue.' },
-          { id: 'ally', text: 'Friends support each other. I report bullying.', isSafe: true, explanation: 'Being an upstander helps stop harassment.' },
-        ]},
-      ]}
-      onNodeComplete={() => setStep((s) => Math.min(5, s + 1))}
+    <ShieldFriendGame
+      rounds={SHIELD_ROUNDS}
+      onRoundComplete={() => setStep((s) => Math.min(5, s + 1))}
       onAllComplete={runner.finish}
       onCorrect={(m) => runner.showCorrect(m, 20)}
       onWrong={(m, id) => runner.showWrong(m, id)}
@@ -58,45 +493,20 @@ export function BullyLevel1({ onBack, onComplete }: LevelProps) {
   );
 }
 
-const IMPERSONATION_ROUNDS = [
-  {
-    id: 'imp1',
-    prompt: 'Your friend says someone is pretending to be them. Which account is fake?',
-    left: { id: 'fake1', url: 'chat.app/maya_real_official', title: 'Maya_Real_Official', details: ['Created today', 'DMs classmates for codes', 'Copied profile pic'], isLegit: false, explanation: 'Brand-new accounts copying photos and asking for codes are impersonators.' },
-    right: { id: 'real1', url: 'chat.app/maya_j', title: 'maya_j', details: ['2 years of posts', 'Friends recognize stories', 'Never asks for passwords'], isLegit: true, explanation: 'Long history with recognizable content indicates the real account.' },
-  },
-  {
-    id: 'imp2',
-    prompt: 'A new profile messages your class offering “free game codes.” Which account is the impersonator?',
-    left: { id: 'real2', url: 'chat.app/alex_gamer_09', title: 'alex_gamer_09', details: ['Posts weekly since 2023', 'Friends tag real matches', 'Warns about scams'], isLegit: true, explanation: 'Consistent history and trusted friends mark the real profile.' },
-    right: { id: 'fake2', url: 'chat.app/alex.official.codes', title: 'Alex.Official.Codes', details: ['Joined this morning', 'Same photo as Alex', 'Asks for login to “verify”'], isLegit: false, explanation: 'New accounts that copy photos and ask for logins are fake.' },
-  },
-  {
-    id: 'imp3',
-    prompt: 'Someone claims to be your cousin on a chat app. Which profile looks real?',
-    left: { id: 'fake3', url: 'chat.app/sam_family_vip', title: 'Sam_Family_VIP', details: ['Zero shared friends', 'Created yesterday', 'Wants gift card “for Mom”'], isLegit: false, explanation: 'Impersonators often ask for money or gift cards quickly.' },
-    right: { id: 'real3', url: 'chat.app/sam.k', title: 'sam.k', details: ['Mutual family contacts', 'Years of photos together', 'Calls instead of asking for money'], isLegit: true, explanation: 'Real relatives share history and do not suddenly demand gift cards.' },
-  },
-  {
-    id: 'imp4',
-    prompt: 'Two profiles use your classmate Noah’s name. Tap the real one.',
-    left: { id: 'real4', url: 'school.chat/noah.lee', title: 'noah.lee', details: ['School email verified', 'Posts from club events', 'Teachers know this account'], isLegit: true, explanation: 'Verified school-linked accounts with known activity are trustworthy.' },
-    right: { id: 'fake4', url: 'school.chat/noah_lee_real2', title: 'noah_lee_real2', details: ['Misspelled bio details', 'Only 3 posts, all today', 'DMs asking for homework answers'], isLegit: false, explanation: 'Rushed posts and odd usernames are common impersonation signs.' },
-  },
-  {
-    id: 'imp5',
-    prompt: 'Your teammate says a fake captain account is messaging the squad. Which is fake?',
-    left: { id: 'fake5', url: 'team.app/captain_official_now', title: 'Captain_Official_Now', details: ['Brand new badge spam', 'Demands team passwords', 'Copied team logo'], isLegit: false, explanation: 'Fake “captain” accounts often demand passwords and copy logos.' },
-    right: { id: 'real5', url: 'team.app/jordan_captain', title: 'jordan_captain', details: ['Known since season start', 'Voice chats with the team', 'Never asks for passwords'], isLegit: true, explanation: 'Real captains communicate in known ways and never need your password.' },
-  },
-];
-
 export function BullyLevel2({ onBack, onComplete }: LevelProps) {
   const [step, setStep] = useState(1);
-  const runner = useLevelRunner({ title: 'Impersonation Detective', mechanic: 'Profile Comparison', hint: BULLY_META[1].hint, totalSteps: 5, currentStep: step, onBack, onComplete });
+  const runner = useLevelRunner({
+    title: 'Identity Detective',
+    mechanic: 'Identity Detective',
+    hint: BULLY_META[1].hint,
+    totalSteps: 5,
+    currentStep: step,
+    onBack,
+    onComplete,
+  });
   return runner.wrap(
-    <WebsiteCompareGame
-      rounds={IMPERSONATION_ROUNDS}
+    <IdentityDetectiveGame
+      profiles={DETECTIVE_PROFILES}
       onRoundComplete={() => setStep((s) => Math.min(5, s + 1))}
       onAllComplete={runner.finish}
       onCorrect={(m) => runner.showCorrect(m, 20)}
@@ -107,41 +517,22 @@ export function BullyLevel2({ onBack, onComplete }: LevelProps) {
 
 export function BullyLevel3({ onBack, onComplete }: LevelProps) {
   const [step, setStep] = useState(1);
-  const runner = useLevelRunner({ title: 'Rumor Investigation', mechanic: 'Rumor Investigation', hint: BULLY_META[2].hint, totalSteps: 5, currentStep: step, onBack, onComplete: async (s) => { const a = getAchievementForMechanic('investigation'); if (a) await unlockAchievement(a); onComplete(s); } });
+  const runner = useLevelRunner({
+    title: 'Stop the Rumor',
+    mechanic: 'Stop the Rumor',
+    hint: BULLY_META[2].hint,
+    totalSteps: 5,
+    currentStep: step,
+    onBack,
+    onComplete: async (s) => {
+      const a = getAchievementForMechanic('investigation');
+      if (a) await unlockAchievement(a);
+      onComplete(s);
+    },
+  });
   return runner.wrap(
-    <InvestigationGame
-      rounds={[
-        { id: 'rumor1', title: 'Group Chat Rumor', context: 'Someone posted this about a classmate:', segments: [
-          { id: 'a1', text: 'I heard ', isSuspicious: false, explanation: '' },
-          { id: 'b1', text: 'definitely cheated ', isSuspicious: true, explanation: 'Unverified accusations spread harm.' },
-          { id: 'c1', text: 'on the test — ', isSuspicious: false, explanation: '' },
-          { id: 'd1', text: 'pass it on!', isSuspicious: true, explanation: 'Asking others to spread rumors is denigration.' },
-        ]},
-        { id: 'rumor2', title: 'Locker Notes', context: 'A note was shared in the group:', segments: [
-          { id: 'a2', text: 'Everyone knows ', isSuspicious: false, explanation: '' },
-          { id: 'b2', text: 'they steal stuff ', isSuspicious: true, explanation: 'False labels damage reputations.' },
-          { id: 'c2', text: 'from bags. ', isSuspicious: false, explanation: '' },
-          { id: 'd2', text: 'Tell the whole class.', isSuspicious: true, explanation: 'Pushing others to spread gossip is denigration.' },
-        ]},
-        { id: 'rumor3', title: 'Story Reply', context: 'A story reply about a teammate:', segments: [
-          { id: 'a3', text: 'Not confirmed, but ', isSuspicious: false, explanation: '' },
-          { id: 'b3', text: 'they got kicked for lying ', isSuspicious: true, explanation: 'Rumor details presented as fact hurt people.' },
-          { id: 'c3', text: 'lol. ', isSuspicious: false, explanation: '' },
-          { id: 'd3', text: 'Repost this.', isSuspicious: true, explanation: 'Asking for reposts spreads denigration.' },
-        ]},
-        { id: 'rumor4', title: 'Anonymous Post', context: 'An anonymous page posted:', segments: [
-          { id: 'a4', text: 'Secret tea: ', isSuspicious: false, explanation: '' },
-          { id: 'b4', text: 'Jordan is failing everything ', isSuspicious: true, explanation: 'Sharing supposed “secrets” about grades is harmful.' },
-          { id: 'c4', text: 'and parents do not know. ', isSuspicious: false, explanation: '' },
-          { id: 'd4', text: 'Keep circulating.', isSuspicious: true, explanation: 'Circulating private accusations is denigration.' },
-        ]},
-        { id: 'rumor5', title: 'Voice Note Claim', context: 'A classmate’s voice note said:', segments: [
-          { id: 'a5', text: 'I am not sure, still ', isSuspicious: false, explanation: '' },
-          { id: 'b5', text: 'Mia copied the whole project ', isSuspicious: true, explanation: 'Accusations without proof harm reputations.' },
-          { id: 'c5', text: 'so do not trust her. ', isSuspicious: false, explanation: '' },
-          { id: 'd5', text: 'Forward to other groups!', isSuspicious: true, explanation: 'Forwarding rumors multiplies the harm.' },
-        ]},
-      ]}
+    <StopRumorGame
+      rounds={RUMOR_ROUNDS}
       onRoundComplete={() => setStep((s) => Math.min(5, s + 1))}
       onAllComplete={runner.finish}
       onCorrect={(m) => runner.showCorrect(m, 20)}
@@ -151,53 +542,19 @@ export function BullyLevel3({ onBack, onComplete }: LevelProps) {
 }
 
 export function BullyLevel4({ onBack, onComplete }: LevelProps) {
-  const runner = useLevelRunner({ title: 'Privacy Boundaries', mechanic: 'Privacy Boundary Sort', hint: BULLY_META[3].hint, totalSteps: 1, currentStep: 1, onBack, onComplete });
-  return runner.wrap(
-    <DragSortGame
-      safeLabel="OK to share (with permission)"
-      unsafeLabel="Private — do not share"
-      items={[
-        { id: '1', label: 'Screenshot of private DM conversation', bucket: 'unsafe', explanation: 'Private chats shared without permission is outing.' },
-        { id: '2', label: 'Public meme from a comedy page', bucket: 'safe', explanation: 'Public content meant for sharing is different from private chats.' },
-        { id: '3', label: 'Friend\'s secret told in confidence', bucket: 'unsafe', explanation: 'Secrets shared in confidence must stay private.' },
-        { id: '4', label: 'Your own art you made to share', bucket: 'safe', explanation: 'Sharing your own creations is fine.' },
-        { id: '5', label: 'Embarrassing photo of someone else', bucket: 'unsafe', explanation: 'Posting embarrassing photos without consent is outing.' },
-      ]}
-      onAllComplete={runner.finish}
-      onCorrect={(m) => runner.showCorrect(m, 25)}
-      onWrong={(m, id) => runner.showWrong(m, id)}
-    />,
-  );
-}
-
-export function BullyLevel5({ onBack, onComplete }: LevelProps) {
   const [step, setStep] = useState(1);
-  const runner = useLevelRunner({ title: 'Stalker Response', mechanic: 'Threat Response', hint: BULLY_META[4].hint, totalSteps: 5, currentStep: step, onBack, onComplete: async (s) => { const a = getAchievementForMechanic('threat'); if (a) await unlockAchievement(a); onComplete(s); } });
+  const runner = useLevelRunner({
+    title: 'Privacy Shield',
+    mechanic: 'Privacy Shield',
+    hint: BULLY_META[3].hint,
+    totalSteps: 5,
+    currentStep: step,
+    onBack,
+    onComplete,
+  });
   return runner.wrap(
-    <ThreatResponseGame
-      incidents={[
-        { id: 'st1', title: 'Unknown account follows every post', description: 'A stranger comments on everything you post within seconds and says they know where you live.', timeLimit: 12, actions: [
-          { id: 'a1', label: 'Block, screenshot, tell a trusted adult', isCorrect: true, explanation: 'Documenting and reporting stalking protects you.' },
-          { id: 'a2', label: 'Share your address to prove you are brave', isCorrect: false, explanation: 'Never share location with stalkers.' },
-          { id: 'a3', label: 'Ignore it forever', isCorrect: false, explanation: 'Stalking escalates — tell an adult and report.' },
-        ]},
-        { id: 'st2', title: 'Fear messages at midnight', description: '"I am outside your school tomorrow" from an unknown account.', timeLimit: 10, actions: [
-          { id: 'b1', label: 'Reply with your schedule', isCorrect: false, explanation: 'Never give personal schedules to threats.' },
-          { id: 'b2', label: 'Screenshot, report, alert parent and school', isCorrect: true, explanation: 'Threats require immediate adult intervention.' },
-        ]},
-        { id: 'st3', title: 'Location hunting', description: 'Someone asks friends which park you go to after school and keeps messaging when you go offline.', timeLimit: 12, actions: [
-          { id: 'c1', label: 'Tell friends not to share, lock account, tell an adult', isCorrect: true, explanation: 'Stop the info leak and get adult help quickly.' },
-          { id: 'c2', label: 'Post your live location to confront them', isCorrect: false, explanation: 'Live location helps stalkers find you.' },
-        ]},
-        { id: 'st4', title: 'New accounts after a block', description: 'You blocked one account, but three new ones appeared with the same threats.', timeLimit: 12, actions: [
-          { id: 'd1', label: 'Keep arguing with every new account', isCorrect: false, explanation: 'Engaging feeds the stalker.' },
-          { id: 'd2', label: 'Save evidence, tighten privacy, report to platform and adult', isCorrect: true, explanation: 'Evidence and reporting stop repeat accounts.' },
-        ]},
-        { id: 'st5', title: 'School gate wait claim', description: 'A message says: “I will wait by the gate until you come out alone.”', timeLimit: 10, actions: [
-          { id: 'e1', label: 'Go alone to see who it is', isCorrect: false, explanation: 'Never meet a threat alone.' },
-          { id: 'e2', label: 'Tell parent/teacher immediately and do not go alone', isCorrect: true, explanation: 'Safety first — adults and never isolation.' },
-        ]},
-      ]}
+    <PrivacyShieldGame
+      items={PRIVACY_ITEMS}
       onRoundComplete={() => setStep((s) => Math.min(5, s + 1))}
       onAllComplete={runner.finish}
       onCorrect={(m) => runner.showCorrect(m, 20)}
@@ -206,62 +563,62 @@ export function BullyLevel5({ onBack, onComplete }: LevelProps) {
   );
 }
 
-function BossPhase1({ onAdvance }: { onAdvance: () => void }) {
-  const [picked, setPicked] = useState<string | null>(null);
-  return (
-    <div>
-      <p className="text-sm mb-3">A troll is spamming mean comments. Tap the troll tactic:</p>
-      <div className="grid gap-2">
-        {[{ id: 't', label: 'Provoking anger on purpose', correct: true }, { id: 'f', label: 'Giving helpful feedback', correct: false }].map((o) => (
-          <button key={o.id} type="button" onClick={() => { setPicked(o.id); if (o.correct) setTimeout(onAdvance, 800); }} className={`p-3 rounded-xl text-left text-sm ${picked === o.id ? (o.correct ? 'bg-green-500/30' : 'bg-red-500/30') : 'bg-white/10'}`}>{o.label}</button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function BossPhase2({ onAdvance }: { onAdvance: () => void }) {
-  return (
-    <div>
-      <p className="text-sm mb-3">Match troll tactics to the best response:</p>
-      <MemoryMatchGame pairs={[
-        { id: 'm1', term: 'Insult bait', definition: 'Ignore and do not feed' },
-        { id: 'm2', term: 'Fake rumor', definition: 'Report and support victim' },
-      ]} onAllComplete={onAdvance} onCorrect={() => {}} onWrong={() => {}} />
-    </div>
-  );
-}
-
-function BossPhase3({ onAdvance }: { onAdvance: () => void }) {
-  return (
-    <div>
-      <p className="text-sm mb-3">Final step: choose the city rescue action.</p>
-      <BossAdvanceButton label="Report, block, and celebrate Cyber City saved!" onClick={onAdvance} />
-    </div>
-  );
-}
-
-export function BullyLevel6({ onBack, onComplete }: LevelProps) {
-  const [phase, setPhase] = useState(0);
-  const runner = useLevelRunner({ title: 'Cyber City Rescue', mechanic: 'Cyber City Rescue', hint: BULLY_META[5].hint, totalSteps: 3, currentStep: phase + 1, onBack, onComplete: async (s) => { await unlockAchievement('boss_slayer'); onComplete(s); } });
-
-  const advance = () => {
-    runner.showCorrect('Phase complete!', 15);
-    if (phase >= 2) runner.finish();
-    else setPhase((p) => p + 1);
-  };
-
+export function BullyLevel5({ onBack, onComplete }: LevelProps) {
+  const [step, setStep] = useState(1);
+  const runner = useLevelRunner({
+    title: 'Escape the Shadow',
+    mechanic: 'Escape the Shadow',
+    hint: BULLY_META[4].hint,
+    totalSteps: 5,
+    currentStep: step,
+    onBack,
+    onComplete: async (s) => {
+      const a = getAchievementForMechanic('threat');
+      if (a) await unlockAchievement(a);
+      onComplete(s);
+    },
+  });
   return runner.wrap(
-    <BossMissionGame
-      title="Cyber City Rescue Mission"
-      phases={[
-        { id: 'p1', title: 'Phase 1: Spot the Troll', content: <BossPhase1 onAdvance={advance} /> },
-        { id: 'p2', title: 'Phase 2: Protect & Support', content: <BossPhase2 onAdvance={advance} /> },
-        { id: 'p3', title: 'Phase 3: Save the City', content: <BossPhase3 onAdvance={advance} /> },
-      ]}
+    <EscapeShadowGame
+      stages={SHADOW_STAGES}
+      onRoundComplete={() => setStep((s) => Math.min(5, s + 1))}
       onAllComplete={runner.finish}
+      onCorrect={(m) => runner.showCorrect(m, 20)}
+      onWrong={(m, id) => runner.showWrong(m, id)}
     />,
   );
 }
 
-export const BULLY_LEVELS: Record<GameLevel, ComponentType<LevelProps>> = { 1: BullyLevel1, 2: BullyLevel2, 3: BullyLevel3, 4: BullyLevel4, 5: BullyLevel5, 6: BullyLevel6 };
+export function BullyLevel6({ onBack, onComplete }: LevelProps) {
+  const [step, setStep] = useState(1);
+  const runner = useLevelRunner({
+    title: 'Final Rescue',
+    mechanic: 'Final Rescue',
+    hint: BULLY_META[5].hint,
+    totalSteps: 5,
+    currentStep: step,
+    onBack,
+    onComplete: async (s) => {
+      await unlockAchievement('boss_slayer');
+      onComplete(s);
+    },
+  });
+  return runner.wrap(
+    <FinalRescueGame
+      attacks={RESCUE_ATTACKS}
+      onRoundComplete={() => setStep((s) => Math.min(5, s + 1))}
+      onAllComplete={runner.finish}
+      onCorrect={(m) => runner.showCorrect(m, 25)}
+      onWrong={(m, id) => runner.showWrong(m, id)}
+    />,
+  );
+}
+
+export const BULLY_LEVELS: Record<GameLevel, ComponentType<LevelProps>> = {
+  1: BullyLevel1,
+  2: BullyLevel2,
+  3: BullyLevel3,
+  4: BullyLevel4,
+  5: BullyLevel5,
+  6: BullyLevel6,
+};

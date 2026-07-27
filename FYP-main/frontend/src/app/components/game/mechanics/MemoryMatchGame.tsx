@@ -16,81 +16,128 @@ interface MemoryMatchGameProps {
   onWrong: (message: string, mistakeId: string) => void;
 }
 
-type Card = { uid: string; pairId: string; text: string; type: 'term' | 'def' };
+function shuffle<T>(list: T[]): T[] {
+  return [...list].sort(() => Math.random() - 0.5);
+}
 
 export function MemoryMatchGame({ pairs, onAllComplete, onCorrect, onWrong }: MemoryMatchGameProps) {
-  const buildDeck = (): Card[] => {
-    const cards: Card[] = [];
-    pairs.forEach((p) => {
-      cards.push({ uid: `${p.id}-t`, pairId: p.id, text: p.term, type: 'term' });
-      cards.push({ uid: `${p.id}-d`, pairId: p.id, text: p.definition, type: 'def' });
-    });
-    return cards.sort(() => Math.random() - 0.5);
-  };
+  // Shuffle once on mount so columns stay static while playing.
+  const [terms] = useState(() => shuffle(pairs.map((p) => ({ id: p.id, text: p.term }))));
+  const [defs] = useState(() => shuffle(pairs.map((p) => ({ id: p.id, text: p.definition }))));
 
-  const [deck, setDeck] = useState(buildDeck);
-  const [flipped, setFlipped] = useState<string[]>([]);
+  const [selectedTerm, setSelectedTerm] = useState<string | null>(null);
+  const [selectedDef, setSelectedDef] = useState<string | null>(null);
   const [matched, setMatched] = useState<Set<string>>(new Set());
   const [lock, setLock] = useState(false);
+  const [wrongPair, setWrongPair] = useState<{ term?: string; def?: string } | null>(null);
 
-  const flip = (uid: string) => {
-    if (lock || flipped.includes(uid) || matched.has(deck.find((c) => c.uid === uid)!.pairId)) return;
-    playUiClick(0.25);
+  const tryMatch = (termId: string | null, defId: string | null) => {
+    if (!termId || !defId || lock) return;
+    setLock(true);
+    playUiClick(0.3);
 
-    const next = [...flipped, uid];
-    setFlipped(next);
-
-    if (next.length === 2) {
-      setLock(true);
-      const [a, b] = next.map((id) => deck.find((c) => c.uid === id)!);
-      if (a.pairId === b.pairId && a.type !== b.type) {
-        onCorrect('Match found! You connected the concept to its meaning.');
-        const nextMatched = new Set(matched);
-        nextMatched.add(a.pairId);
-        setMatched(nextMatched);
-        setFlipped([]);
-        setLock(false);
-        if (nextMatched.size === pairs.length) {
-          setTimeout(onAllComplete, 1200);
-        }
-      } else {
-        onWrong('Not a match — try again and think about what each term means.', `memory_${a.pairId}`);
-        setTimeout(() => {
-          setFlipped([]);
-          setLock(false);
-        }, 1000);
+    if (termId === defId) {
+      onCorrect('Match found! You connected the concept to its meaning.');
+      const next = new Set(matched);
+      next.add(termId);
+      setMatched(next);
+      setSelectedTerm(null);
+      setSelectedDef(null);
+      setLock(false);
+      if (next.size === pairs.length) {
+        setTimeout(onAllComplete, 1000);
       }
+    } else {
+      onWrong('Not a match — try pairing the warning sign with the right meaning.', `memory_${termId}`);
+      setWrongPair({ term: termId, def: defId });
+      setTimeout(() => {
+        setWrongPair(null);
+        setSelectedTerm(null);
+        setSelectedDef(null);
+        setLock(false);
+      }, 900);
     }
   };
 
+  const pickTerm = (id: string) => {
+    if (lock || matched.has(id)) return;
+    playUiClick(0.2);
+    const nextTerm = selectedTerm === id ? null : id;
+    setSelectedTerm(nextTerm);
+    if (nextTerm && selectedDef) tryMatch(nextTerm, selectedDef);
+  };
+
+  const pickDef = (id: string) => {
+    if (lock || matched.has(id)) return;
+    playUiClick(0.2);
+    const nextDef = selectedDef === id ? null : id;
+    setSelectedDef(nextDef);
+    if (selectedTerm && nextDef) tryMatch(selectedTerm, nextDef);
+  };
+
+  const tileClass = (id: string, selected: boolean, side: 'term' | 'def') => {
+    const base =
+      'min-h-[3.25rem] sm:min-h-[3.5rem] w-full p-2.5 sm:p-3 rounded-xl text-[0.7rem] sm:text-sm font-semibold leading-snug text-left transition-colors touch-manipulation disabled:opacity-80';
+    const isMatched = matched.has(id);
+    const isWrong =
+      (side === 'term' && wrongPair?.term === id) || (side === 'def' && wrongPair?.def === id);
+    if (isMatched) return `${base} bg-emerald-500/30 border border-emerald-400/50 text-emerald-100`;
+    if (isWrong) return `${base} bg-rose-500/30 border border-rose-400/60 text-white`;
+    if (selected) return `${base} bg-cyan-500/25 border border-cyan-400/70 text-white shadow-[0_0_0_1px_rgba(34,211,238,0.35)]`;
+    return `${base} bg-slate-800/90 border border-slate-500/40 text-white hover:bg-slate-700/90`;
+  };
+
   return (
-    <div className="cq-game-panel p-5 sm:p-6">
-      <div className="flex items-center gap-2 mb-4 text-cyan-200">
-        <Brain className="w-5 h-5" />
-        <span className="font-semibold">Match concepts to meanings ({matched.size}/{pairs.length})</span>
+    <div className="cq-game-panel p-3 sm:p-5">
+      <div className="flex items-center gap-2 mb-3 text-cyan-200">
+        <Brain className="w-5 h-5 shrink-0" />
+        <span className="font-semibold text-sm sm:text-base">
+          Match concepts to meanings ({matched.size}/{pairs.length})
+        </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-        {deck.map((card) => {
-          const isFlipped = flipped.includes(card.uid) || matched.has(card.pairId);
-          return (
+      <p className="text-white/70 text-xs mb-3 leading-snug">
+        Tap one card on the left, then its meaning on the right.
+      </p>
+
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-2">
+        <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-orange-300/90 text-center">
+          Warning signs
+        </p>
+        <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-cyan-300/90 text-center">
+          Meanings
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+        <div className="flex flex-col gap-2">
+          {terms.map((item) => (
             <motion.button
-              key={card.uid}
+              key={`t-${item.id}`}
               type="button"
-              whileTap={{ scale: 0.95 }}
-              onClick={() => flip(card.uid)}
-              className={`min-h-[72px] p-3 rounded-xl text-xs sm:text-sm font-medium transition-all ${
-                matched.has(card.pairId)
-                  ? 'bg-green-500/30 border border-green-400/50'
-                  : isFlipped
-                  ? 'bg-cyan-500/30 border border-cyan-400/50'
-                  : 'bg-slate-800/80 hover:bg-slate-700/80'
-              }`}
+              whileTap={{ scale: matched.has(item.id) ? 1 : 0.97 }}
+              disabled={matched.has(item.id) || lock}
+              onClick={() => pickTerm(item.id)}
+              className={tileClass(item.id, selectedTerm === item.id, 'term')}
             >
-              {isFlipped ? card.text : '?'}
+              {item.text}
             </motion.button>
-          );
-        })}
+          ))}
+        </div>
+        <div className="flex flex-col gap-2">
+          {defs.map((item) => (
+            <motion.button
+              key={`d-${item.id}`}
+              type="button"
+              whileTap={{ scale: matched.has(item.id) ? 1 : 0.97 }}
+              disabled={matched.has(item.id) || lock}
+              onClick={() => pickDef(item.id)}
+              className={tileClass(item.id, selectedDef === item.id, 'def')}
+            >
+              {item.text}
+            </motion.button>
+          ))}
+        </div>
       </div>
     </div>
   );

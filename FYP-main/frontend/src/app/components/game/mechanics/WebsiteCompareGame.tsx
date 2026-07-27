@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Globe, Lock, AlertTriangle } from 'lucide-react';
+import { Globe } from 'lucide-react';
 import { playUiClick } from '../../playUiClick';
 
 export type WebsiteOption = {
@@ -38,7 +38,7 @@ function SiteCard({ site, selected, onSelect }: { site: WebsiteOption; selected:
       }`}
     >
       <div className="flex items-center gap-2 mb-2">
-        {site.isLegit ? <Lock className="w-4 h-4 text-green-400" /> : <AlertTriangle className="w-4 h-4 text-red-400" />}
+        <Globe className="w-4 h-4 text-cyan-300 shrink-0" />
         <span className="font-mono text-xs sm:text-sm text-cyan-200 truncate">{site.url}</span>
       </div>
       <p className="font-bold text-sm mb-2">{site.title}</p>

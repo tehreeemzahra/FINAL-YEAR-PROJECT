@@ -1,6 +1,6 @@
 import { ReactNode, useCallback } from 'react';
 import { LevelShell } from './LevelShell';
-import { FeedbackToast } from './FeedbackToast';
+import { FeedbackToast, WrongAnswerModal } from './FeedbackToast';
 import { useGameFeedback } from './useGameFeedback';
 import type { LevelCompleteStats } from '../types';
 
@@ -45,10 +45,20 @@ export function useLevelRunner({
     onBack,
   };
 
+  const isWrong = feedback.feedback?.tone === 'wrong';
+
   const wrap = (children: ReactNode) => (
     <>
       <LevelShell {...shellProps}>{children}</LevelShell>
-      <FeedbackToast message={feedback.feedback?.message ?? null} tone={feedback.feedback?.tone} />
+      <FeedbackToast
+        message={!isWrong ? feedback.feedback?.message ?? null : null}
+        tone={feedback.feedback?.tone}
+      />
+      <WrongAnswerModal
+        open={Boolean(isWrong && feedback.feedback?.message)}
+        message={isWrong ? feedback.feedback?.message ?? null : null}
+        onClose={feedback.clearFeedback}
+      />
     </>
   );
 

@@ -10,19 +10,19 @@ import { unlockAchievement } from '../../achievementService';
 import { BULLY_LEVELS, BULLY_META, BULLY_REWARDS } from './CyberbullyBattleLevels';
 import type { GameLevel } from '../../types';
 
-const CYBERBULLY_MODULE_VERSION = 3;
+const CYBERBULLY_MODULE_VERSION = 4;
 
 interface CyberbullyBattleProps {
   onClose?: () => void;
 }
 
 const MENU_CARDS = [
-  { level: 1 as GameLevel, title: 'Harassment', description: 'Navigate hurtful group chats safely', mechanic: 'Chat Navigator', icon: MessageCircle, color: 'from-rose-500 to-red-600' },
-  { level: 2 as GameLevel, title: 'Impersonation', description: 'Compare real vs fake profiles', mechanic: 'Profile Compare', icon: UserX, color: 'from-purple-500 to-fuchsia-600' },
-  { level: 3 as GameLevel, title: 'Denigration', description: 'Investigate harmful rumors', mechanic: 'Rumor Investigation', icon: Search, color: 'from-indigo-500 to-purple-600' },
-  { level: 4 as GameLevel, title: 'Outing', description: 'Sort private vs shareable content', mechanic: 'Privacy Sort', icon: Shield, color: 'from-blue-500 to-cyan-600' },
-  { level: 5 as GameLevel, title: 'Cyberstalking', description: 'Respond to timed stalking threats', mechanic: 'Threat Response', icon: Swords, color: 'from-orange-500 to-red-600' },
-  { level: 6 as GameLevel, title: 'Cyber City Rescue', description: 'Boss mission — save the city!', mechanic: 'Boss Mission', icon: Castle, color: 'from-pink-500 to-rose-600' },
+  { level: 1 as GameLevel, title: 'Harassment', description: 'Shield friends from hurtful group chats', mechanic: 'Shield the Friend', icon: MessageCircle, color: 'from-rose-500 to-red-600' },
+  { level: 2 as GameLevel, title: 'Impersonation', description: 'Stamp fake profiles before they trick someone', mechanic: 'Identity Detective', icon: UserX, color: 'from-purple-500 to-fuchsia-600' },
+  { level: 3 as GameLevel, title: 'Denigration', description: 'Burst rumors and drop the truth', mechanic: 'Stop the Rumor', icon: Search, color: 'from-indigo-500 to-purple-600' },
+  { level: 4 as GameLevel, title: 'Outing', description: 'Sort private vs safe-to-share items', mechanic: 'Privacy Shield', icon: Shield, color: 'from-blue-500 to-cyan-600' },
+  { level: 5 as GameLevel, title: 'Cyberstalking', description: 'Collect safe actions — escape the shadow', mechanic: 'Escape the Shadow', icon: Swords, color: 'from-orange-500 to-red-600' },
+  { level: 6 as GameLevel, title: 'Cyber City Rescue', description: 'Boss battle — save the city!', mechanic: 'Final Rescue', icon: Castle, color: 'from-pink-500 to-rose-600' },
 ];
 
 export function CyberbullyBattle({ onClose }: CyberbullyBattleProps) {

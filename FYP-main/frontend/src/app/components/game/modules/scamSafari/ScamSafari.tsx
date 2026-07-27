@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Gift, Globe, PhoneCall, Shield, Trees, UserRound } from 'lucide-react';
+import { Globe, Mail, PhoneCall, Search, Shield, Smartphone } from 'lucide-react';
 import { completeModuleLevel, loadGlobalProgress } from '../../../moduleProgress';
 import { GAME_BGM } from '../../../gameAudioUrls';
 import { useBackgroundMusic } from '../../../audio/useBackgroundMusic';
@@ -8,21 +8,70 @@ import { ModuleMenu } from '../../shell/ModuleMenu';
 import { ModuleShell, useModuleFlow } from '../../shell/ModuleShell';
 import { unlockAchievement } from '../../achievementService';
 import { SCAM_LEVELS, SCAM_META, SCAM_REWARDS } from './ScamSafariLevels';
+import { ScamSafariCardArt } from './ScamSafariCardArt';
 import type { GameLevel } from '../../types';
 
-const SCAM_MODULE_VERSION = 3;
+const SCAM_MODULE_VERSION = 5;
 
 interface ScamSafariProps {
   onClose?: () => void;
 }
 
 const MENU_CARDS = [
-  { level: 1 as GameLevel, title: 'Message Scam', description: 'Investigate suspicious mass messages', mechanic: 'Cyber Investigation', icon: Gift, color: 'from-orange-500 to-orange-600' },
-  { level: 2 as GameLevel, title: 'Personal Trick', description: 'Navigate a personalized phishing chat', mechanic: 'Chat Simulator', icon: UserRound, color: 'from-pink-500 to-pink-600' },
-  { level: 3 as GameLevel, title: 'Authority Scam', description: 'Sort safe vs fake official actions', mechanic: 'Security Sorting', icon: Shield, color: 'from-red-500 to-red-600' },
-  { level: 4 as GameLevel, title: 'Text Message Scam', description: 'Match SMS scam signs to meanings', mechanic: 'Memory Match', icon: Trees, color: 'from-green-500 to-green-600' },
-  { level: 5 as GameLevel, title: 'Phone Call Scam', description: 'Handle suspicious phone calls', mechanic: 'Call Simulator', icon: PhoneCall, color: 'from-purple-500 to-purple-600' },
-  { level: 6 as GameLevel, title: 'Fake Website', description: 'Spot the legitimate website', mechanic: 'Website Detective', icon: Globe, color: 'from-cyan-500 to-cyan-600' },
+  {
+    level: 1 as GameLevel,
+    title: 'Message Scam',
+    description: 'Stop scam letters before they reach the cyber mailbox.',
+    mechanic: 'Mailbox Defense',
+    icon: Mail,
+    color: 'from-orange-500 to-amber-600',
+    art: <ScamSafariCardArt level={1} />,
+  },
+  {
+    level: 2 as GameLevel,
+    title: 'Personal Trick',
+    description: 'Someone is trying to trick me into trusting them.',
+    mechanic: 'Social Chat Trap',
+    icon: Smartphone,
+    color: 'from-pink-500 to-fuchsia-600',
+    art: <ScamSafariCardArt level={2} />,
+  },
+  {
+    level: 3 as GameLevel,
+    title: 'Authority Scam',
+    description: 'Is this really from the police or bank?',
+    mechanic: 'Fake Official Office',
+    icon: Shield,
+    color: 'from-red-500 to-rose-800',
+    art: <ScamSafariCardArt level={3} />,
+  },
+  {
+    level: 4 as GameLevel,
+    title: 'Text Message Scam',
+    description: "I'm matching scam warning signs with their meanings.",
+    mechanic: 'SMS Memory Challenge',
+    icon: Search,
+    color: 'from-green-500 to-lime-500',
+    art: <ScamSafariCardArt level={4} />,
+  },
+  {
+    level: 5 as GameLevel,
+    title: 'Phone Call Scam',
+    description: 'Should I answer this suspicious call?',
+    mechanic: 'Incoming Call',
+    icon: PhoneCall,
+    color: 'from-purple-500 to-violet-700',
+    art: <ScamSafariCardArt level={5} />,
+  },
+  {
+    level: 6 as GameLevel,
+    title: 'Fake Website',
+    description: "I'm investigating which website is safe to trust.",
+    mechanic: 'Cyber Detective Browser',
+    icon: Globe,
+    color: 'from-cyan-500 to-blue-600',
+    art: <ScamSafariCardArt level={6} />,
+  },
 ];
 
 export function ScamSafari({ onClose }: ScamSafariProps) {

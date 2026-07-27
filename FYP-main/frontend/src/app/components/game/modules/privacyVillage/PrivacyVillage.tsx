@@ -10,7 +10,7 @@ import { unlockAchievement } from '../../achievementService';
 import { PRIVACY_LEVELS, PRIVACY_META, PRIVACY_REWARDS } from './PrivacyVillageLevels';
 import type { GameLevel } from '../../types';
 
-const PRIVACY_MODULE_VERSION = 3;
+const PRIVACY_MODULE_VERSION = 4;
 
 interface PrivacyVillageProps {
   onClose?: () => void;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Eye, EyeOff, Wifi, WifiOff } from 'lucide-react';
+import { Eye, EyeOff, Wifi } from 'lucide-react';
 import { playUiClick } from '../../playUiClick';
 
 export type RedactionZone = {
@@ -128,7 +128,7 @@ export function NetworkPickerGame({ prompt, networks, onAllComplete, onCorrect, 
               picked === n.id ? 'ring-2 ring-cyan-400 bg-cyan-500/20' : 'bg-white/10 hover:bg-white/20'
             }`}
           >
-            {n.secure ? <Wifi className="w-5 h-5 text-green-400" /> : <WifiOff className="w-5 h-5 text-red-400" />}
+            <Wifi className="w-5 h-5 text-cyan-300 shrink-0" />
             <div className="flex-1">
               <p className="font-mono text-sm">{n.name}</p>
               <div className="flex gap-0.5 mt-1">
@@ -137,7 +137,6 @@ export function NetworkPickerGame({ prompt, networks, onAllComplete, onCorrect, 
                 ))}
               </div>
             </div>
-            <span className="text-xs text-white/60">{n.secure ? 'Secured' : 'Open'}</span>
           </motion.button>
         ))}
       </div>

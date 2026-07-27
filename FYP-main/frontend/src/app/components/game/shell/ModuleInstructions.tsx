@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { CheckCircle, Sparkles } from 'lucide-react';
 import { playUiClick } from '../../playUiClick';
-import type { GameLevel } from '../types';
+import type { GameLevel, MissionBriefingStep } from '../types';
 import { GlowButton } from '../../visual/GlowButton';
 import { fadeInScale } from '../../visual/motionPresets';
 
@@ -13,6 +13,11 @@ interface ModuleInstructionsProps {
   mechanic: string;
   tips: string[];
   ageGroup?: string;
+  instructionStyle?: 'default' | 'mission';
+  missionHq?: string;
+  missionObjective?: string;
+  missionSteps?: MissionBriefingStep[];
+  warningSigns?: string[];
   onStart: () => void;
   onBack: () => void;
 }
@@ -25,9 +30,30 @@ export function ModuleInstructions({
   mechanic,
   tips,
   ageGroup = '7-11 years',
+  instructionStyle = 'default',
+  missionHq,
+  missionObjective,
+  missionSteps,
+  warningSigns,
   onStart,
   onBack,
 }: ModuleInstructionsProps) {
+  const isMission = instructionStyle === 'mission';
+
+  const howToPlay =
+    isMission && (missionSteps?.length || missionObjective || warningSigns?.length)
+      ? [
+          ...(missionObjective ? [missionObjective] : []),
+          ...(missionSteps?.map((s, i) => `${i + 1}. ${s.title} — ${s.detail}`) ?? []),
+          ...(warningSigns?.length
+            ? [`Watch for: ${warningSigns.join(', ')}.`]
+            : []),
+        ]
+      : tips;
+
+  const conceptText =
+    isMission && missionHq ? `${missionHq}: ${conceptName}` : conceptName;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -39,12 +65,8 @@ export function ModuleInstructions({
         {...fadeInScale}
       >
         <div className="flex flex-wrap justify-center gap-2 mb-4">
-          <span className="cq-chip-gold text-xs font-bold">
-            Age {ageGroup}
-          </span>
-          <span className="cq-chip text-xs font-bold">
-            {mechanic}
-          </span>
+          <span className="cq-chip-gold text-xs font-bold">Age {ageGroup}</span>
+          <span className="cq-chip text-xs font-bold">{mechanic}</span>
         </div>
 
         <h2 className="text-xl sm:text-2xl font-extrabold text-white text-center mb-4">
@@ -52,7 +74,7 @@ export function ModuleInstructions({
         </h2>
 
         <div className="bg-cyan-500/15 border border-cyan-400/30 rounded-xl p-4 mb-3">
-          <p className="text-cyan-100 font-semibold text-sm sm:text-base">{conceptName}</p>
+          <p className="text-cyan-100 font-semibold text-sm sm:text-base">{conceptText}</p>
         </div>
 
         <div className="cq-panel rounded-xl p-4 mb-4 border-white/10">
@@ -65,7 +87,7 @@ export function ModuleInstructions({
             How to play
           </h3>
           <ul className="space-y-2">
-            {tips.map((tip, i) => (
+            {howToPlay.map((tip, i) => (
               <li key={i} className="text-white/90 text-sm flex items-start gap-2">
                 <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 {tip}

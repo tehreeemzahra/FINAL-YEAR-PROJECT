@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MessageCircle, Phone } from 'lucide-react';
+import { Clock, MessageCircle, Phone } from 'lucide-react';
 import { playUiClick } from '../../playUiClick';
 
 export type ChatMessage = {
@@ -21,11 +21,15 @@ export type ChatNode = {
   id: string;
   messages: ChatMessage[];
   choices: ChatChoice[];
+  /** Optional per-call timer in seconds (phone mode). */
+  timeLimit?: number;
 };
 
 interface ChatSimulatorGameProps {
   nodes: ChatNode[];
   mode?: 'chat' | 'phone';
+  /** Default seconds per call when mode is phone (overridden by node.timeLimit). */
+  timeLimit?: number;
   onNodeComplete: () => void;
   onAllComplete: () => void;
   onCorrect: (message: string) => void;
@@ -35,6 +39,7 @@ interface ChatSimulatorGameProps {
 export function ChatSimulatorGame({
   nodes,
   mode = 'chat',
+  timeLimit,
   onNodeComplete,
   onAllComplete,
   onCorrect,
@@ -43,10 +48,46 @@ export function ChatSimulatorGame({
   const [nodeIndex, setNodeIndex] = useState(0);
   const [extraMessages, setExtraMessages] = useState<ChatMessage[]>([]);
   const [waiting, setWaiting] = useState(false);
+  const [timerKey, setTimerKey] = useState(0);
 
   const node = nodes[nodeIndex];
   const Icon = mode === 'phone' ? Phone : MessageCircle;
   const history = [...node.messages, ...extraMessages];
+
+  const limit =
+    mode === 'phone'
+      ? (node.timeLimit ?? timeLimit ?? 15)
+      : (node.timeLimit ?? timeLimit ?? 0);
+
+  const timed = limit > 0;
+  const [timeLeft, setTimeLeft] = useState(limit);
+  const onWrongRef = useRef(onWrong);
+  onWrongRef.current = onWrong;
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
+
+  useEffect(() => {
+    if (!timed || waiting) return;
+    setTimeLeft(limit);
+    let timedOut = false;
+    const timer = window.setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          if (!timedOut && !waitingRef.current) {
+            timedOut = true;
+            onWrongRef.current(
+              'Time ran out! Scammers rush you — decide quickly next time.',
+              `${node.id}_timeout`,
+            );
+            setTimerKey((k) => k + 1);
+          }
+          return limit;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [nodeIndex, timed, limit, waiting, timerKey, node.id]);
 
   const pick = (choice: ChatChoice) => {
     if (waiting) return;
@@ -75,17 +116,34 @@ export function ChatSimulatorGame({
       setTimeout(() => {
         setExtraMessages([]);
         setWaiting(false);
+        setTimerKey((k) => k + 1);
       }, 2200);
     }
   };
 
   return (
     <div className="cq-game-panel p-5 sm:p-6">
-      <div className="flex items-center gap-2 mb-4 text-cyan-200 flex-wrap">
-        <Icon className="w-5 h-5 shrink-0" />
-        <span className="font-semibold text-sm sm:text-base">
-          {mode === 'phone' ? 'Incoming Call' : 'Live Chat'} — Scene {nodeIndex + 1}/{nodes.length}
-        </span>
+      <div className="flex items-center justify-between gap-2 mb-4 text-cyan-200 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <Icon className="w-5 h-5 shrink-0" />
+          <span className="font-semibold text-sm sm:text-base">
+            {mode === 'phone' ? 'Incoming Call' : 'Live Chat'} — Scene {nodeIndex + 1}/{nodes.length}
+          </span>
+        </div>
+        {timed && (
+          <div
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-bold border ${
+              timeLeft <= 5
+                ? 'text-rose-300 border-rose-400/50 bg-rose-500/15'
+                : 'text-amber-200 border-amber-400/40 bg-amber-500/10'
+            }`}
+            aria-live="polite"
+            aria-label={`${timeLeft} seconds left`}
+          >
+            <Clock className="w-4 h-4" />
+            {timeLeft}s
+          </div>
+        )}
       </div>
 
       <div className="cq-chat-box bg-slate-900/50 rounded-xl p-3 sm:p-4 min-h-[160px] max-h-[40vh] sm:max-h-[320px] overflow-y-auto space-y-3 mb-4">

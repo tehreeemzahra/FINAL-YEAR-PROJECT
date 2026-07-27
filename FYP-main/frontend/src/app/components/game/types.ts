@@ -6,6 +6,11 @@ export type LevelCompleteStats = {
   mistakes: string[];
 };
 
+export type MissionBriefingStep = {
+  title: string;
+  detail: string;
+};
+
 export type LevelMeta = {
   level: GameLevel;
   title: string;
@@ -16,6 +21,12 @@ export type LevelMeta = {
   ageGroup: string;
   reward: string;
   mechanic: string;
+  /** Optional HQ-style mission briefing instead of the default tips list. */
+  instructionStyle?: 'default' | 'mission';
+  missionHq?: string;
+  missionObjective?: string;
+  missionSteps?: MissionBriefingStep[];
+  warningSigns?: string[];
 };
 
 export type FeedbackTone = 'correct' | 'wrong' | 'neutral';

@@ -21,6 +21,11 @@ interface ModuleShellProps {
     ageGroup: string;
     mechanic: string;
     reward: string;
+    instructionStyle?: 'default' | 'mission';
+    missionHq?: string;
+    missionObjective?: string;
+    missionSteps?: { title: string; detail: string }[];
+    warningSigns?: string[];
   };
   showInstructions: boolean;
   lastScore: number;
@@ -69,6 +74,11 @@ export function ModuleShell({
           mechanic={meta.mechanic}
           tips={meta.tips}
           ageGroup={meta.ageGroup}
+          instructionStyle={meta.instructionStyle}
+          missionHq={meta.missionHq}
+          missionObjective={meta.missionObjective}
+          missionSteps={meta.missionSteps}
+          warningSigns={meta.warningSigns}
           onStart={onInstructionsStart}
           onBack={onInstructionsBack}
         />

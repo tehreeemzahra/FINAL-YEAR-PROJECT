@@ -1,0 +1,447 @@
+/* Scam Safari level-card personalities — decorative only; does not change ModuleMenu layout */
+
+.ss-card-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.55;
+}
+
+.ss-card-art * {
+  pointer-events: none;
+}
+
+/* Level 1 — Mailbox Defense */
+.ss-art-mailbox .ss-mbx {
+  position: absolute;
+  right: 0.55rem;
+  top: 28%;
+  width: 2.4rem;
+  height: 2.9rem;
+  border-radius: 0.45rem 0.45rem 0.65rem 0.65rem;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.85), rgba(14, 116, 144, 0.9));
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.ss-art-mailbox .ss-mbx::before {
+  content: '';
+  position: absolute;
+  top: 32%;
+  left: 18%;
+  right: 18%;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.ss-art-mailbox .ss-fly {
+  position: absolute;
+  width: 1.15rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+  background: rgba(249, 115, 22, 0.9);
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.55);
+  animation: ss-mail-fly 2.6s linear infinite;
+}
+
+.ss-art-mailbox .ss-fly:nth-child(2) { top: 22%; animation-delay: 0s; }
+.ss-art-mailbox .ss-fly:nth-child(3) {
+  top: 42%;
+  animation-delay: 0.7s;
+  background: rgba(34, 197, 94, 0.85);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+}
+.ss-art-mailbox .ss-fly:nth-child(4) { top: 58%; animation-delay: 1.3s; }
+
+.ss-art-mailbox .ss-radar {
+  position: absolute;
+  bottom: 14%;
+  left: 42%;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid rgba(253, 224, 71, 0.9);
+  border-radius: 999px;
+  animation: ss-scan 2.8s ease-in-out infinite;
+}
+
+.ss-art-mailbox .ss-radar::after {
+  content: '';
+  position: absolute;
+  inset: 25%;
+  border-radius: 999px;
+  background: rgba(253, 224, 71, 0.55);
+  animation: ss-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ss-mail-fly {
+  0% { left: 8%; opacity: 0; transform: rotate(-12deg); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 62%; opacity: 0.2; transform: rotate(10deg); }
+}
+
+/* Level 2 — Social Chat Trap */
+.ss-art-chat .ss-bubble {
+  position: absolute;
+  right: 0.6rem;
+  max-width: 46%;
+  padding: 0.28rem 0.45rem;
+  border-radius: 0.65rem 0.65rem 0.2rem 0.65rem;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.55rem;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.9);
+  animation: ss-bubble-in 2.4s ease-in-out infinite;
+}
+
+.ss-art-chat .ss-bubble:nth-child(1) { top: 22%; animation-delay: 0s; }
+.ss-art-chat .ss-bubble:nth-child(2) {
+  top: 42%;
+  right: auto;
+  left: 44%;
+  border-radius: 0.65rem 0.65rem 0.65rem 0.2rem;
+  background: rgba(255, 255, 255, 0.14);
+  animation-delay: 0.5s;
+}
+
+.ss-art-chat .ss-typing {
+  position: absolute;
+  bottom: 16%;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.18rem;
+}
+
+.ss-art-chat .ss-typing span {
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  animation: ss-dot 1.1s ease-in-out infinite;
+}
+
+.ss-art-chat .ss-typing span:nth-child(2) { animation-delay: 0.15s; }
+.ss-art-chat .ss-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+.ss-art-chat .ss-avatar {
+  position: absolute;
+  top: 14%;
+  right: 0.55rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  animation: ss-glitch 2.6s steps(2, end) infinite;
+}
+
+.ss-art-chat .ss-heart {
+  position: absolute;
+  bottom: 28%;
+  right: 2.2rem;
+  font-size: 0.65rem;
+  opacity: 0.8;
+  animation: ss-float-up 2.8s ease-in-out infinite;
+}
+
+/* Level 3 — Fake Official Office */
+.ss-art-official .ss-doc {
+  position: absolute;
+  right: 0.55rem;
+  top: 18%;
+  width: 2.6rem;
+  height: 3.2rem;
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  animation: ss-doc-glitch 3s ease-in-out infinite;
+}
+
+.ss-art-official .ss-stamp {
+  position: absolute;
+  top: 36%;
+  right: 0.85rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgba(254, 226, 226, 0.9);
+  border-radius: 999px;
+  transform: rotate(-12deg);
+  animation: ss-stamp 2.8s ease-in-out infinite;
+}
+
+.ss-art-official .ss-badge-glow {
+  position: absolute;
+  top: 14%;
+  right: 2.9rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0.2rem;
+  background: rgba(254, 240, 138, 0.55);
+  animation: ss-pulse 1.8s ease-in-out infinite;
+}
+
+.ss-art-official .ss-scanner {
+  position: absolute;
+  top: 18%;
+  right: 0.55rem;
+  width: 2.6rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fecaca, transparent);
+  animation: ss-sweep 2.4s linear infinite;
+}
+
+/* Level 4 — SMS Memory Challenge */
+.ss-art-memory .ss-tile {
+  position: absolute;
+  width: 1.15rem;
+  height: 1.45rem;
+  border-radius: 0.28rem;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  animation: ss-bounce 2.2s ease-in-out infinite;
+}
+
+.ss-art-memory .ss-tile:nth-child(1) { right: 2.5rem; bottom: 1.4rem; animation-delay: 0s; }
+.ss-art-memory .ss-tile:nth-child(2) { right: 1.15rem; bottom: 1.4rem; animation-delay: 0.2s; }
+.ss-art-memory .ss-tile:nth-child(3) { right: 2.5rem; bottom: 0.35rem; animation-delay: 0.35s; }
+.ss-art-memory .ss-tile:nth-child(4) {
+  right: 1.15rem;
+  bottom: 0.35rem;
+  animation-delay: 0.5s;
+  background: rgba(134, 239, 172, 0.45);
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+}
+
+.ss-art-memory .ss-sms {
+  position: absolute;
+  top: 20%;
+  right: 0.7rem;
+  width: 1.8rem;
+  height: 0.55rem;
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.25);
+  animation: ss-float-up 3s ease-in-out infinite;
+}
+
+/* Level 5 — Incoming Call */
+.ss-art-call .ss-phone {
+  position: absolute;
+  right: 0.65rem;
+  top: 16%;
+  width: 2.4rem;
+  height: 4rem;
+  border-radius: 0.45rem;
+  background: rgba(15, 10, 30, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  animation: ss-vibrate 0.9s ease-in-out infinite;
+}
+
+.ss-art-call .ss-wave {
+  position: absolute;
+  right: 1.05rem;
+  top: 42%;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid rgba(233, 213, 255, 0.7);
+  border-radius: 999px;
+  animation: ss-wave 1.6s ease-out infinite;
+}
+
+.ss-art-call .ss-wave:nth-child(2) { animation-delay: 0.35s; }
+.ss-art-call .ss-caller {
+  position: absolute;
+  right: 1.25rem;
+  top: 24%;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  animation: ss-flicker 1.5s steps(2, end) infinite;
+}
+
+.ss-art-call .ss-flash {
+  position: absolute;
+  inset: 12% 12% auto auto;
+  width: 2.4rem;
+  height: 4rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.08);
+  animation: ss-flash 2s ease-in-out infinite;
+}
+
+/* Level 6 — Cyber Detective Browser */
+.ss-art-browser .ss-window {
+  position: absolute;
+  right: 0.45rem;
+  top: 16%;
+  width: 3.1rem;
+  height: 3.4rem;
+  border-radius: 0.35rem;
+  background: rgba(15, 23, 42, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.ss-art-browser .ss-tabs {
+  position: absolute;
+  right: 0.55rem;
+  top: 18%;
+  display: flex;
+  gap: 0.15rem;
+}
+
+.ss-art-browser .ss-tabs span {
+  width: 0.7rem;
+  height: 0.28rem;
+  border-radius: 0.15rem 0.15rem 0 0;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.ss-art-browser .ss-tabs span:nth-child(2) {
+  background: rgba(248, 113, 113, 0.55);
+  animation: ss-doc-glitch 2.8s ease-in-out infinite;
+}
+
+.ss-art-browser .ss-bar {
+  position: absolute;
+  right: 0.6rem;
+  top: 28%;
+  width: 2.8rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.ss-art-browser .ss-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, #67e8f9, #38bdf8);
+  animation: ss-load 2.2s ease-in-out infinite;
+}
+
+.ss-art-browser .ss-lock {
+  position: absolute;
+  right: 3rem;
+  top: 27.5%;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 0.08rem;
+  background: #86efac;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+  animation: ss-pulse 1.6s ease-in-out infinite;
+}
+
+.ss-art-browser .ss-glass {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 18%;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid rgba(186, 230, 253, 0.9);
+  border-radius: 999px;
+  animation: ss-scan 3s ease-in-out infinite;
+}
+
+.ss-art-browser .ss-glass::after {
+  content: '';
+  position: absolute;
+  right: -0.4rem;
+  bottom: -0.3rem;
+  width: 0.55rem;
+  height: 2px;
+  background: rgba(186, 230, 253, 0.9);
+  transform: rotate(42deg);
+}
+
+@keyframes ss-slide-in {
+  0%, 100% { transform: translateY(-8px); opacity: 0.35; }
+  40%, 70% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes ss-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+@keyframes ss-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes ss-scan {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(10px, -6px); }
+}
+
+@keyframes ss-bubble-in {
+  0%, 100% { opacity: 0.45; transform: translateY(4px); }
+  40%, 70% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ss-dot {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes ss-glitch {
+  0%, 90%, 100% { transform: translate(0); filter: none; }
+  92% { transform: translate(1px, -1px); filter: hue-rotate(40deg); }
+  96% { transform: translate(-1px, 1px); }
+}
+
+@keyframes ss-float-up {
+  0%, 100% { transform: translateY(4px); opacity: 0.35; }
+  50% { transform: translateY(-8px); opacity: 0.95; }
+}
+
+@keyframes ss-doc-glitch {
+  0%, 80%, 100% { filter: none; opacity: 0.9; }
+  85% { filter: hue-rotate(90deg) contrast(1.3); opacity: 0.55; }
+  90% { filter: none; opacity: 1; }
+}
+
+@keyframes ss-stamp {
+  0%, 60%, 100% { transform: rotate(-12deg) scale(1); opacity: 0.75; }
+  70% { transform: rotate(-12deg) scale(1.15); opacity: 1; }
+}
+
+@keyframes ss-sweep {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(3rem); opacity: 0; }
+}
+
+@keyframes ss-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes ss-vibrate {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1px) rotate(-1deg); }
+  75% { transform: translateX(1px) rotate(1deg); }
+}
+
+@keyframes ss-wave {
+  0% { transform: scale(0.55); opacity: 0.85; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+@keyframes ss-flash {
+  0%, 100% { opacity: 0.05; }
+  50% { opacity: 0.22; }
+}
+
+@keyframes ss-load {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-card-art * {
+    animation: none !important;
+  }
+}

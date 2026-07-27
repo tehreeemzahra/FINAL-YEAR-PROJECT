@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
-import { motion } from 'motion/react';
-import { ArrowLeft, HelpCircle, Lightbulb } from 'lucide-react';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, HelpCircle, Lightbulb, X } from 'lucide-react';
 import { playUiClick } from '../../playUiClick';
 import { AnimatedProgressBar } from '../../visual/AnimatedProgressBar';
 import { fadeInUp } from '../../visual/motionPresets';
@@ -13,7 +13,7 @@ interface LevelShellProps {
   progressLabel?: string;
   hint?: string;
   onBack: () => void;
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
 export function LevelShell({
@@ -26,6 +26,8 @@ export function LevelShell({
   onBack,
   children,
 }: LevelShellProps) {
+  const [hintOpen, setHintOpen] = useState(false);
+
   return (
     <motion.div
       className="max-w-3xl mx-auto w-full px-3 sm:px-6 pb-8 relative z-10"
@@ -67,14 +69,44 @@ export function LevelShell({
       </div>
 
       {hint && (
-        <motion.div
-          initial={{ opacity: 0, x: -8 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-3 sm:mb-4 flex items-start gap-2 cq-hint-box p-2.5 sm:p-3 text-xs sm:text-sm leading-snug"
-        >
-          <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
-          <span>{hint}</span>
-        </motion.div>
+        <div className="mb-3 sm:mb-4">
+          {!hintOpen ? (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={() => {
+                playUiClick();
+                setHintOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-amber-400/45 bg-amber-500/15 px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-100 hover:bg-amber-500/25 transition-colors"
+            >
+              <Lightbulb className="w-4 h-4 text-amber-300" />
+              Need a hint?
+            </motion.button>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="cq-hint-box p-2.5 sm:p-3 text-xs sm:text-sm leading-snug"
+            >
+              <div className="flex items-start gap-2">
+                <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
+                <span className="flex-1 text-amber-50/95">{hint}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playUiClick(0.25);
+                    setHintOpen(false);
+                  }}
+                  className="p-1 rounded-lg text-amber-100/70 hover:bg-white/10 shrink-0"
+                  aria-label="Hide hint"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </div>
       )}
 
       {children}

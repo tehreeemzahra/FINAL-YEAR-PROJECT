@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, Check, Lock, LucideIcon, Sparkles } from 'lucide-react';
 import type { GameLevel } from '../types';
@@ -11,6 +12,8 @@ export type LevelCard = {
   mechanic: string;
   icon: LucideIcon;
   color: string;
+  /** Optional decorative scene — does not change card layout or tap targets. */
+  art?: ReactNode;
 };
 
 interface ModuleMenuProps {
@@ -23,7 +26,7 @@ interface ModuleMenuProps {
 }
 
 /** Dev/testing: set to true to make every level playable without prerequisites. */
-const UNLOCK_ALL_LEVELS = true;
+const UNLOCK_ALL_LEVELS = false;
 
 export function ModuleMenu({ moduleTitle, moduleSubtitle, levels, completed, onBack, onStart }: ModuleMenuProps) {
   const isUnlocked = (level: number) =>
@@ -90,6 +93,7 @@ export function ModuleMenu({ moduleTitle, moduleSubtitle, levels, completed, onB
               }}
               className={`cq-level-card text-left p-5 pr-14 bg-gradient-to-br ${card.color} relative disabled:opacity-50 disabled:cursor-not-allowed`}
             >
+              {card.art}
               {!unlocked && (
                 <div className="absolute inset-0 bg-black/55 flex items-center justify-center z-10 backdrop-blur-[2px]">
                   <Lock className="w-8 h-8 text-white/80" />
